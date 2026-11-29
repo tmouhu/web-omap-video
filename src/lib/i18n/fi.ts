@@ -226,7 +226,7 @@ export const fi: Messages = {
   'ex.clipPad': 'Klipin varaaika ennen ja jälkeen käännöksen (s)',
   'ex.clips': 'Vie lisäksi jokainen rastivälin vaihto reaaliaikaisena (1×) klippinä',
   'ex.clipsHelp':
-    '{n} klippiä. Käännöksen ulkopuolella klippi vastaa karttavideota kuva kuvalta, joten sen voi leikata kohtaan, jossa video hidastetaan 1×-nopeuteen. Tiedoston nimi ja transition-clips.csv kertovat karttavideon aikakoodin, josta klippi alkaa.',
+    '{n} klippiä. Klippi on karttavideo 1×-nopeudella kaikilla kuvilla: rastivälin vaihto kestää yhtä kauan kuin reaaliaikaan hidastetussa karttavideossa, ja sen ulkopuolella kuvat ovat samat. Tiedoston nimi ja transition-clips.csv kertovat, mihin kohtaan tätä 1×-aikajanaa klippi alkaa.',
   'ex.components': 'Datavideot',
   'ex.custom': 'Oma',
   'ex.download': 'Lataa',

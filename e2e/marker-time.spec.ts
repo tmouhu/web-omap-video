@@ -63,13 +63,13 @@ test('instant leg change and real-time transition clips are exported with a clip
   await page.getByTestId('leg-change-instant').click();
   expect(await hook(page, (h) => h.app.courseCamera.legChange)).toBe('instant');
   await page.getByTestId('tab-export').click();
-  await page.getByRole('button', { name: '30×' }).click();
+  await page.getByRole('button', { name: '5×', exact: true }).click();
   await page.getByTestId('resolution').selectOption('360');
   await hook(page, (h) => {
     const t = h.app.passings[1].t;
     h.app.exportRange.mode = 'custom';
-    h.app.exportRange.in = t - 30;
-    h.app.exportRange.out = t + 30; // one leg change inside
+    h.app.exportRange.in = t - 20;
+    h.app.exportRange.out = t + 20; // one leg change inside
   });
   await page.getByTestId('export-clips').check();
   await page.getByTestId('clip-pad').fill('1');
@@ -97,12 +97,19 @@ test('instant leg change and real-time transition clips are exported with a clip
     return out;
   });
   expect(res.map((r) => r.kind)).toEqual(['map', 'clip', 'csv']);
-  expect(res[0].d).toBeCloseTo(2, 1); // 60 track s at 30×
-  expect(res[1].name).toMatch(/_map_rt_leg1-2_at00-00-0\d-\d\d_30fps_640x360\.mp4$/);
-  // Instant cut + 1.5 s animation + 1 s padding each side ≈ 3.5 s at 1×.
-  expect(res[1].d!).toBeGreaterThan(3.3);
-  expect(res[1].d!).toBeLessThan(3.7);
+  expect(res[0].d).toBeCloseTo(8, 1); // 40 track s at 5×
+  expect(res[1].name).toMatch(/_map_rt_leg1-2_at00-00-\d\d-\d\d_30fps_640x360\.mp4$/);
+  // The move takes as long as in the map video slowed to 1× (1.5 video s × 5 = 7.5 s), + 1 s padding each side.
+  expect(res[1].d!).toBeGreaterThan(9.3);
+  expect(res[1].d!).toBeLessThan(9.7);
   const [head, row] = res[2].text!.trim().split('\n');
-  expect(head).toContain('main_in_timecode');
-  expect(row).toContain(res[1].name);
+  const h = head.split(',');
+  const v = Object.fromEntries(row.split(',').map((x, k) => [h[k], x]));
+  expect(v.file).toBe(res[1].name);
+  // Position on the 1× timeline: track seconds since the range start (the cut is 0.5 video s = 2.5 s after the
+  // punch at 20 s, minus 1 s padding).
+  const sec = Number(v.in_frame_1x) / 30;
+  expect(sec).toBeGreaterThan(20.5);
+  expect(sec).toBeLessThan(22.5);
+  expect(res[1].name).toContain(`_at${v.in_timecode_1x.replace(/:/g, '-')}_`);
 });

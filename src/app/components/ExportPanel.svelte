@@ -52,12 +52,15 @@
       mbps: compMbps(c.width, c.height),
     })),
   ]);
-  /** Real-time transition clips (STORY-46): planned from a timeline whose leg changes take their on-screen time. */
+  /**
+   * Real-time transition clips (STORY-46). The clip is meant for the section where the map video is slowed down to
+   * 1×, so its leg change takes the same TRACK time as in the main video (transition duration in track seconds):
+   * the main video just has `speed`× fewer frames of it. (With an instant leg change, the animated length.)
+   */
   const clipsOn = $derived(app.exportMap && app.exportTransitionClips && app.courseMode);
   const clipPlan = $derived.by((): { clips: TransitionClip[]; override: number } => {
     if (!clipsOn || !r) return { clips: [], override: 0 };
-    // The clip shows the move as long as it appears in the main video (transition duration in video seconds).
-    const override = (app.courseCamera.transitionDuration * app.timeScale) / app.speed;
+    const override = app.courseCamera.transitionDuration * app.timeScale;
     const cam = app.buildTimeline(override)?.camera({ width: app.frame.width, height: app.frame.height });
     if (!cam) return { clips: [], override };
     const clips = planTransitionClips(cam, {
@@ -149,7 +152,7 @@
             mapPlan!.height,
             mapPlan!.codec.extension,
             1,
-            `map_rt_${clipLabel(c.legIndex)}_at${timecode(c.mainFrame, app.exportFps, '-')}`,
+            `map_rt_${clipLabel(c.legIndex)}_at${timecode(c.realFrame, app.exportFps, '-')}`,
           ),
         }))
       : [];
@@ -289,6 +292,9 @@
         transitionClips: clipFiles.map((c) => ({
           file: c.file,
           leg: c.label,
+          /** Frame on the 1× (slowed-down) map-video timeline where the clip starts. */
+          frame1x: c.realFrame,
+          /** Frame of the exported (sped-up) map video showing the clip's first frame. */
           mainFrame: c.mainFrame,
           trackStart: c.start,
           trackEnd: c.end,

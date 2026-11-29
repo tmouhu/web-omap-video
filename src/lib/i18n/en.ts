@@ -227,7 +227,7 @@ export const en = {
   'ex.clipPad': 'Clip padding before and after the turn (s)',
   'ex.clips': 'Also export each leg change as a real-time (1×) clip',
   'ex.clipsHelp':
-    '{n} clip(s). Outside the turn each clip matches the map video frame for frame, so you can cut it in where you slow the video down to 1×. The file name and transition-clips.csv give the map-video timecode where each clip starts.',
+    '{n} clip(s). Each clip is the map video at 1× with all frames: the leg change takes as long as in the map video slowed down to real time, and outside it every frame matches. The file name and transition-clips.csv give where each clip starts on that 1× timeline.',
   'ex.components': 'Components',
   'ex.custom': 'Custom',
   'ex.download': 'Download',

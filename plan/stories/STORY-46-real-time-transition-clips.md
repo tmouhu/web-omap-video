@@ -23,15 +23,20 @@ cut in and out of the main video anywhere in its padding without a visible jump.
   - covers track time **[cut/transition start − pre-roll, end of the main video's transition + post-roll]**, pre/post-roll
     default 3 s each (setting), clamped to the export range;
   - rendered at **1×** (one frame per 1/fps track seconds), same size, fps, codec and layers as the main map video;
-  - the leg change inside the clip is animated over `transitionDuration` **real** seconds (e.g. 1.5 s = 45 frames at 30 fps);
+  - the leg change inside the clip takes the **same track time as in the main video** (e.g. 1.5 video s at 10× = 15 s =
+    450 frames at 30 fps), so it matches the map video slowed down to 1× – the clip just has all the frames (with an
+    instant leg change in the main video, the clip animates over the transition duration in track seconds);
+    *(fixed Nov 2026: it first used the sped-up on-screen length, so the clip turned 10× too fast)*
   - **outside that animation every frame is identical to the main video's frame at the same track time** (all other
     speed-dependent settings – route display, approach zoom, progressive-zoom smoothing, tail – use the project speed).
 - [x] Works with both _Animated_ and _Instant_ leg changes in the main video ([STORY-45](./STORY-45-instant-leg-change.md));
       with _Instant_ the clip's padding can be short because the main video jumps in one frame.
-- [x] File names say where the clip belongs: control number, track-time start and the **main-video timecode** where the clip's
+- [x] File names say where the clip belongs: control number, track-time start and the timecode on the **1× timeline (map video slowed down to real
+      time)** where the clip's
       first frame lines up when that section is slowed to 1× (e.g. `run_leg03-04_rt_t00-12-34.500_main00-01-15.12_30fps…mp4`).
 - [x] A **clip list** (CSV, and optionally an EDL / FCPXML that DaVinci Resolve can import as markers) lists every clip with its
-      main-video in/out timecode, track-time range and leg.
+      in/out timecode and frame on the 1× timeline (plus the start frame/timecode in the sped-up map video), track-time
+      range and leg. *(fixed Nov 2026: first given in sped-up video time)*
 - [x] Rendered in the same export pass or a follow-up pass of `exportPackage`, streamed to files (never in memory); progress
       shows the clips; cancelling stops everything.
 - [x] Frame-exactness test: for sampled frames in a clip's padding, the clip frame equals the main video frame at the same
