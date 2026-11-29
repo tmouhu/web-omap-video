@@ -16,6 +16,10 @@ Run `npm test && npm run check && npm run test:e2e` before reporting work as don
   build). Pages serves under `/<repo>/`: the build reads `BASE_PATH` (vite.config.ts), so public files must be
   referenced via `import.meta.env.BASE_URL`, never `/file`. Local check: Browser pane → `pages-preview` (run
   `BASE_PATH=/web-omap-video npm run build` first, open `/web-omap-video/`).
+- Versioning: semver from git tags `vX.Y.Z` (`scripts/version.mjs`). The deploy workflow computes the next version from the
+  commit messages since the last tag, builds with `APP_VERSION` (shown in the header) and tags the deployed commit.
+  Commit subjects decide the bump: `STORY-`/`EPIC-`/`EN-`/`feat` → minor, `type!:` or `BREAKING CHANGE` → major (or
+  `[major]`/`[minor]` anywhere), anything else → patch. Local builds show the upcoming version with `-dev`.
 
 ## Product decisions (do not re-litigate; see plan/README.md)
 - Rendering: **OpenLayers** (performance gate in EN-2). UI: **Svelte 5 runes**. Desktop first.

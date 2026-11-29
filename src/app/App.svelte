@@ -105,6 +105,13 @@
     <div class="brand">
       <img src="{import.meta.env.BASE_URL}icon-128.png" alt="" width="28" height="28" class="logo" />
       <span>OMap Video</span>
+      <span
+        class="version mono"
+        title={t('app.versionTitle', { version: __APP_VERSION__, commit: __APP_COMMIT__ || '–' })}
+        data-testid="app-version"
+      >
+        v{__APP_VERSION__}
+      </span>
     </div>
     <div class="project">
       <button class="btn sm ghost" onclick={() => (app.showProjects = true)} data-testid="open-projects">
@@ -215,6 +222,12 @@
     gap: 10px;
     font-weight: 700;
     letter-spacing: 0.01em;
+  }
+  .version {
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0;
   }
   .project {
     display: flex;

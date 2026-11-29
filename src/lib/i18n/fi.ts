@@ -39,6 +39,7 @@ export const fi: Messages = {
   'app.themeTitle': 'Teema: {theme}',
   'app.undo': 'Kumoa',
   'app.undoTitle': 'Kumoa (⌘/Ctrl Z)',
+  'app.versionTitle': 'Versio {version} · koonti {commit}',
   'app.untitled': 'Nimetön projekti',
   'cam.afterFinish': 'Maalin jälkeen',
   'cam.approach': 'Lähennä rastia lähestyttäessä',

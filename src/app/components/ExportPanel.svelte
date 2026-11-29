@@ -281,6 +281,7 @@
       }
       const info = {
         app: 'OMap Video',
+        appVersion: __APP_VERSION__,
         track: track.name,
         files: files.map((f) => f.name),
         fps: app.exportFps,

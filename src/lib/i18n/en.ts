@@ -40,6 +40,7 @@ export const en = {
   'app.themeTitle': 'Theme: {theme}',
   'app.undo': 'Undo',
   'app.undoTitle': 'Undo (⌘/Ctrl Z)',
+  'app.versionTitle': 'Version {version} · build {commit}',
   'app.untitled': 'Untitled project',
   'cam.afterFinish': 'After the finish',
   'cam.approach': 'Zoom in when approaching the control',

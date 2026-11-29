@@ -33,6 +33,12 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('load-sample')).toBeVisible();
 });
 
+test('shows the app version in the header', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('app-version')).toHaveText(/^v\d+\.\d+\.\d+/);
+  await expect(page.getByTestId('app-version')).toHaveAttribute('title', /^Version \d+\.\d+\.\d+/);
+});
+
 test('loads the sample GPX and picks TM35FIN for a Finnish track', async ({ page }) => {
   await page.getByTestId('load-sample').click();
   await page.getByTestId('tab-gpx').click();

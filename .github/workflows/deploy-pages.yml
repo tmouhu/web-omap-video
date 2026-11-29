@@ -2,6 +2,10 @@ name: Deploy to GitHub Pages
 
 # Publishes the app every time main changes (a merged pull request or a direct push). Can also be run by hand
 # from the Actions tab. Repository setting needed once: Settings → Pages → Source: "GitHub Actions".
+#
+# Versioning: the build gets a semantic version computed from the last vX.Y.Z tag and the commit messages since it
+# (scripts/version.mjs: STORY-/EPIC-/EN-/feat → minor, `!:`/BREAKING CHANGE → major, else patch). After a successful
+# deployment the deployed commit is tagged, so the next run bumps from it.
 on:
   push:
     branches: [main]
@@ -20,8 +24,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # tags and history for the version
 
       - uses: actions/setup-node@v5
         with:
@@ -34,6 +43,14 @@ jobs:
 
       - run: npm ci
 
+      - name: Version
+        id: version
+        run: |
+          v=$(node scripts/version.mjs)
+          echo "$v"
+          echo "version=$(node -p "($v).version")" >> "$GITHUB_OUTPUT"
+          echo "release=$(node -p "($v).release")" >> "$GITHUB_OUTPUT"
+
       - name: Unit tests
         run: npm test
 
@@ -41,6 +58,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          APP_VERSION: ${{ steps.version.outputs.version }}
 
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -56,3 +74,25 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tags the deployed commit with its version (only when there were new commits since the last tag).
+  tag:
+    needs: [build, deploy]
+    if: needs.build.outputs.release == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag v${{ needs.build.outputs.version }}
+        env:
+          VERSION: v${{ needs.build.outputs.version }}
+        run: |
+          git fetch --tags --quiet
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "$VERSION already exists"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "Release $VERSION" "$GITHUB_SHA"
+          git push origin "$VERSION"
